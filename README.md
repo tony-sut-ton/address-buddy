@@ -1,6 +1,6 @@
 # AddressBuddy
 
-AddressBuddy is an Angular single-page app served at https://dedalusweb.com/addresses/. Right now it is a single page that says "hello I'm Address Buddy"; it exists to prove the build-and-host pipeline.
+AddressBuddy is an Angular single-page app served at https://dedalusweb.com/addresses/. Right now it is a single page that greets the signed-in visitor; it exists to prove the build-and-host pipeline.
 
 ## Run, test, build
 
@@ -12,6 +12,15 @@ npx ng build                  # production build, with base href /addresses/
 ```
 
 This project's `.npmrc` points at the public npm registry, so installs do not need a CodeArtifact login.
+
+## Signing in
+
+Access to the app is enforced at the edge: CloudFront refuses to serve it unless the visitor has a valid session cookie, which the shared sign-in service sets. The app itself only shows who is signed in and offers log out, using two endpoints on the same origin:
+
+- `GET /auth/me` returns `{ "email", "name", "pictureUrl" }` with status 200 when signed in. Any other result means the sign-in cannot be confirmed, and the app sends the browser to https://dedalusweb.com/.
+- `/auth/logout` clears the session and redirects to https://dedalusweb.com/. The Log out button navigates the whole page to it.
+
+`ng serve` has no sign-in service, so in dev mode the app uses a fake "Local Developer" user (`local.developer@example.com`). Production builds use the real `/auth/me` call.
 
 ## How it is deployed
 

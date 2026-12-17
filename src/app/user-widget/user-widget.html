@@ -1,0 +1,21 @@
+<button
+  type="button"
+  class="widget-toggle"
+  aria-haspopup="true"
+  [attr.aria-expanded]="isMenuOpen()"
+  (click)="toggleMenu()"
+>
+  @if (user().pictureUrl) {
+    <img class="avatar" [src]="user().pictureUrl" alt="" referrerpolicy="no-referrer" />
+  } @else {
+    <span class="avatar avatar-initial" aria-hidden="true">{{ firstInitial() }}</span>
+  }
+  <span class="user-name">{{ user().name }}</span>
+</button>
+
+@if (isMenuOpen()) {
+  <div class="menu">
+    <p class="menu-email">{{ user().email }}</p>
+    <button type="button" class="log-out-button" (click)="logOut()">Log out</button>
+  </div>
+}

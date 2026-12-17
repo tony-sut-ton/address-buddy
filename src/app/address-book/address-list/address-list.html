@@ -1,0 +1,103 @@
+<div class="sort-strip" role="group" aria-label="Sort by">
+  <span class="sort-strip-label" aria-hidden="true">Sort</span>
+  @for (sortKey of sortKeys; track sortKey) {
+    <button
+      type="button"
+      class="sort-strip-button"
+      [attr.data-sort-state]="columnSortState(sortKey)"
+      [attr.aria-label]="sortStripLabel(sortKey)"
+      (click)="sortBy(sortKey)"
+    >
+      {{ sortKeyLabels[sortKey] }}
+    </button>
+  }
+</div>
+
+<div class="table-frame">
+  <table class="address-table">
+    <colgroup>
+      <col class="last-name-column" />
+      <col />
+      <col class="who-column" />
+      <col class="type-column" />
+      <col class="tags-column" />
+    </colgroup>
+    <thead>
+      <tr>
+        @for (sortKey of sortKeys; track sortKey) {
+          <th scope="col" [attr.aria-sort]="columnSortState(sortKey)">
+            <button type="button" class="column-sort-button" (click)="sortBy(sortKey)">
+              {{ sortKeyLabels[sortKey] }}
+            </button>
+          </th>
+        }
+        <th scope="col" class="unsortable-heading">Tags</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (displayed of displayedEntries(); track displayed.entry.id) {
+        <tr
+          [class.flagged]="displayed.entry.needsVerification"
+          (click)="openEntryUnlessTagPileWasPressed($event, displayed.entry, rowOpenButton)"
+        >
+          <td>
+            <div class="last-name-cell">
+              @if (displayed.entry.needsVerification) {
+                <app-verification-flag />
+              }
+              <button
+                #rowOpenButton
+                type="button"
+                class="open-entry-button"
+                [attr.aria-label]="'Edit ' + displayed.addressBlock.nameLine"
+              >
+                {{ displayed.entry.lastName }}
+              </button>
+            </div>
+          </td>
+          <td class="address-block">
+            <div class="address-name-line">{{ displayed.addressBlock.nameLine }}</div>
+            <div>{{ displayed.addressBlock.streetLine }}</div>
+            <div>{{ displayed.addressBlock.cityLine }}</div>
+          </td>
+          <td><app-category-marker [category]="displayed.entry.associatedWith" /></td>
+          <td><app-category-marker [category]="displayed.entry.type" /></td>
+          <td>
+            <app-tag-pile [tags]="displayed.entry.tags" [ownerName]="displayed.entry.lastName" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ul class="address-cards">
+  @for (displayed of displayedEntries(); track displayed.entry.id) {
+    <li
+      class="address-card"
+      [class.flagged]="displayed.entry.needsVerification"
+      (click)="openEntryUnlessTagPileWasPressed($event, displayed.entry, cardOpenButton)"
+    >
+      <span class="card-name-line">
+        @if (displayed.entry.needsVerification) {
+          <app-verification-flag />
+        }
+        <button
+          #cardOpenButton
+          type="button"
+          class="open-entry-button"
+          [attr.aria-label]="'Edit ' + displayed.addressBlock.nameLine"
+        >
+          {{ displayed.addressBlock.nameLine }}
+        </button>
+      </span>
+      <span>{{ displayed.addressBlock.streetLine }}</span>
+      <span>{{ displayed.addressBlock.cityLine }}</span>
+      <span class="card-details">
+        <app-category-marker [category]="displayed.entry.associatedWith" />
+        <app-category-marker [category]="displayed.entry.type" />
+        <app-tag-pile [tags]="displayed.entry.tags" [ownerName]="displayed.entry.lastName" />
+      </span>
+    </li>
+  }
+</ul>

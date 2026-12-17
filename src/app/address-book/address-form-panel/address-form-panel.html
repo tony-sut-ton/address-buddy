@@ -1,0 +1,270 @@
+<aside class="panel" role="dialog" aria-modal="true" aria-labelledby="address-form-title">
+  <div class="panel-head">
+    <h2 id="address-form-title">{{ panelTitle() }}</h2>
+    <button type="button" class="icon-button" aria-label="Close" (click)="requestClose()">
+      &#10005;
+    </button>
+  </div>
+
+  <form #addressForm class="panel-form" novalidate (submit)="submitWhenValid($event)">
+    <div class="panel-body">
+      @if (isServerUnreachable()) {
+        <p class="error-banner" role="alert">
+          <span>Couldn't reach the server. Your changes were not saved.</span>
+          <button type="button" class="link-button" (click)="requestRetry()">Try again</button>
+        </p>
+      }
+      @for (message of serverMessagesForUnknownFields(); track message) {
+        <p class="error-banner" role="alert">{{ message }}</p>
+      }
+
+      <div class="field">
+        <label for="address-form-firstNames">First name(s)</label>
+        <input
+          id="address-form-firstNames"
+          class="text-field"
+          autocomplete="off"
+          placeholder="For example, Ruth &amp; Sam"
+          [value]="draft().firstNames"
+          [attr.aria-invalid]="!!displayedFieldErrors().firstNames"
+          [attr.aria-describedby]="
+            displayedFieldErrors().firstNames ? errorMessageId('firstNames') : null
+          "
+          (input)="updateTextField('firstNames', $event)"
+        />
+        @if (displayedFieldErrors().firstNames; as errorMessage) {
+          <p class="field-error" [id]="errorMessageId('firstNames')">{{ errorMessage }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="address-form-lastName">Last name <span class="required-mark">*</span></label>
+        <input
+          id="address-form-lastName"
+          class="text-field"
+          autocomplete="off"
+          required
+          [value]="draft().lastName"
+          [attr.aria-invalid]="!!displayedFieldErrors().lastName"
+          [attr.aria-describedby]="
+            displayedFieldErrors().lastName ? errorMessageId('lastName') : null
+          "
+          (input)="updateTextField('lastName', $event)"
+        />
+        @if (displayedFieldErrors().lastName; as errorMessage) {
+          <p class="field-error" [id]="errorMessageId('lastName')">{{ errorMessage }}</p>
+        }
+      </div>
+
+      <div class="field-row street-row">
+        <div class="field">
+          <label for="address-form-street">Street <span class="required-mark">*</span></label>
+          <input
+            id="address-form-street"
+            class="text-field"
+            autocomplete="off"
+            required
+            [value]="draft().street"
+            [attr.aria-invalid]="!!displayedFieldErrors().street"
+            [attr.aria-describedby]="
+              displayedFieldErrors().street ? errorMessageId('street') : null
+            "
+            (input)="updateTextField('street', $event)"
+          />
+          @if (displayedFieldErrors().street; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('street')">{{ errorMessage }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="address-form-unit">Apt / unit</label>
+          <input
+            id="address-form-unit"
+            class="text-field"
+            autocomplete="off"
+            [value]="draft().unit"
+            [attr.aria-invalid]="!!displayedFieldErrors().unit"
+            [attr.aria-describedby]="displayedFieldErrors().unit ? errorMessageId('unit') : null"
+            (input)="updateTextField('unit', $event)"
+          />
+          @if (displayedFieldErrors().unit; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('unit')">{{ errorMessage }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="field-row city-row">
+        <div class="field">
+          <label for="address-form-city">City <span class="required-mark">*</span></label>
+          <input
+            id="address-form-city"
+            class="text-field"
+            autocomplete="off"
+            required
+            [value]="draft().city"
+            [attr.aria-invalid]="!!displayedFieldErrors().city"
+            [attr.aria-describedby]="displayedFieldErrors().city ? errorMessageId('city') : null"
+            (input)="updateTextField('city', $event)"
+          />
+          @if (displayedFieldErrors().city; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('city')">{{ errorMessage }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="address-form-state">State <span class="required-mark">*</span></label>
+          <select
+            id="address-form-state"
+            class="text-field"
+            required
+            [attr.aria-invalid]="!!displayedFieldErrors().state"
+            [attr.aria-describedby]="displayedFieldErrors().state ? errorMessageId('state') : null"
+            (change)="updateTextField('state', $event)"
+          >
+            <option value="" [selected]="draft().state === ''">Select</option>
+            @for (stateCode of stateCodeOptions(); track stateCode) {
+              <option [value]="stateCode" [selected]="draft().state === stateCode">
+                {{ stateCode }}
+              </option>
+            }
+          </select>
+          @if (displayedFieldErrors().state; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('state')">{{ errorMessage }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="address-form-postalCode">ZIP <span class="required-mark">*</span></label>
+          <input
+            id="address-form-postalCode"
+            class="text-field"
+            inputmode="numeric"
+            autocomplete="off"
+            required
+            [value]="draft().postalCode"
+            [attr.aria-invalid]="!!displayedFieldErrors().postalCode"
+            [attr.aria-describedby]="
+              displayedFieldErrors().postalCode ? errorMessageId('postalCode') : null
+            "
+            (input)="updateTextField('postalCode', $event)"
+          />
+          @if (displayedFieldErrors().postalCode; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('postalCode')">{{ errorMessage }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="field-row even-row">
+        <div class="field">
+          <label for="address-form-associatedWith"
+            >Associated with <span class="required-mark">*</span></label
+          >
+          <select
+            id="address-form-associatedWith"
+            class="text-field"
+            required
+            [attr.aria-invalid]="!!displayedFieldErrors().associatedWith"
+            [attr.aria-describedby]="
+              displayedFieldErrors().associatedWith ? errorMessageId('associatedWith') : null
+            "
+            (change)="updateTextField('associatedWith', $event)"
+          >
+            <option value="" [selected]="draft().associatedWith === ''">Select</option>
+            @for (associatedWith of associatedWithValues; track associatedWith) {
+              <option
+                [value]="associatedWith"
+                [selected]="draft().associatedWith === associatedWith"
+              >
+                {{ associatedWith }}
+              </option>
+            }
+          </select>
+          @if (displayedFieldErrors().associatedWith; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('associatedWith')">{{ errorMessage }}</p>
+          }
+        </div>
+        <div class="field">
+          <label for="address-form-type">Type <span class="required-mark">*</span></label>
+          <select
+            id="address-form-type"
+            class="text-field"
+            required
+            [attr.aria-invalid]="!!displayedFieldErrors().type"
+            [attr.aria-describedby]="displayedFieldErrors().type ? errorMessageId('type') : null"
+            (change)="updateTextField('type', $event)"
+          >
+            <option value="" [selected]="draft().type === ''">Select</option>
+            @for (addressType of addressTypeValues; track addressType) {
+              <option [value]="addressType" [selected]="draft().type === addressType">
+                {{ addressType }}
+              </option>
+            }
+          </select>
+          @if (displayedFieldErrors().type; as errorMessage) {
+            <p class="field-error" [id]="errorMessageId('type')">{{ errorMessage }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="address-form-tags">Tags</label>
+        <app-tag-input
+          inputId="address-form-tags"
+          [knownTags]="knownTags()"
+          [tags]="draft().tags"
+          (tagsChange)="updateTags($event)"
+        />
+        @if (displayedFieldErrors().tags; as errorMessage) {
+          <p class="field-error" [id]="errorMessageId('tags')">{{ errorMessage }}</p>
+        }
+      </div>
+
+      <label class="verification-box" for="address-form-needsVerification">
+        <input
+          id="address-form-needsVerification"
+          type="checkbox"
+          [checked]="draft().needsVerification"
+          (change)="updateNeedsVerification($event)"
+        />
+        <span aria-hidden="true">&#9888;</span> Needs verification
+      </label>
+    </div>
+
+    @if (isConfirmingDelete()) {
+      <div class="panel-foot">
+        <div
+          class="delete-confirmation"
+          role="alertdialog"
+          aria-labelledby="delete-confirmation-question"
+        >
+          <p id="delete-confirmation-question">{{ deleteConfirmationQuestion() }}</p>
+          <button #keepItButton type="button" class="btn" (click)="cancelDelete()">Keep it</button>
+          <button
+            type="button"
+            class="btn solid-danger"
+            [disabled]="isSaving()"
+            (click)="confirmDelete()"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="panel-foot">
+        @if (entryBeingEdited() !== null) {
+          <button
+            #deleteButton
+            type="button"
+            class="btn danger foot-spacer"
+            (click)="askToConfirmDelete()"
+          >
+            Delete
+          </button>
+        } @else {
+          <span class="foot-spacer"></span>
+        }
+        <button type="button" class="btn" (click)="requestClose()">Cancel</button>
+        <button type="submit" class="btn primary" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    }
+  </form>
+</aside>

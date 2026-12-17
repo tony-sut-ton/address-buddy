@@ -1,0 +1,54 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.marker {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--marker-color, var(--muted));
+}
+
+/* A pressed chip fills with the accent color, so the marker gets a ring to stay visible. */
+:host-context([aria-pressed='true']) .marker {
+  box-shadow: 0 0 0 2px var(--accent-ink);
+}
+
+.round-marker {
+  border-radius: 50%;
+}
+
+.square-marker {
+  border-radius: 2px;
+}
+
+.who-emma {
+  --marker-color: var(--who-emma);
+}
+
+.who-tony {
+  --marker-color: var(--who-tony);
+}
+
+.who-both {
+  --marker-color: var(--who-both);
+}
+
+.who-margo {
+  --marker-color: var(--who-margo);
+}
+
+.type-family {
+  --marker-color: var(--type-family);
+}
+
+.type-friend {
+  --marker-color: var(--type-friend);
+}
+
+.type-other {
+  --marker-color: var(--type-other);
+}

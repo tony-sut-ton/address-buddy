@@ -1,0 +1,36 @@
+@if (tags().length > 0) {
+  <button
+    #pileButton
+    type="button"
+    class="pile"
+    [class.with-one-shadow]="shadowChipCount() === 1"
+    [class.with-two-shadows]="shadowChipCount() === 2"
+    [attr.aria-label]="pileLabel()"
+    [attr.aria-expanded]="isPopoverOpen()"
+    [attr.aria-controls]="popoverId"
+    (click)="togglePopover()"
+  >
+    <span class="face">
+      <span class="face-tag">{{ faceTag() }}</span>
+      @if (hiddenTagCount() > 0) {
+        <span class="hidden-tag-count">+{{ hiddenTagCount() }}</span>
+      }
+    </span>
+  </button>
+
+  @if (isPopoverOpen()) {
+    <div
+      class="popover"
+      role="dialog"
+      [id]="popoverId"
+      [attr.aria-label]="'Tags for ' + ownerName()"
+    >
+      <h3 class="popover-heading">Tags for {{ ownerName() }}</h3>
+      <div class="popover-tags">
+        @for (tag of tags(); track tag) {
+          <span class="tag">{{ tag }}</span>
+        }
+      </div>
+    </div>
+  }
+}

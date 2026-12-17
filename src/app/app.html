@@ -1,10 +1,9 @@
-<header class="app-header">
-  <span class="app-title">AddressBuddy</span>
-  @if (currentUser(); as signedInUser) {
+@if (currentUser(); as signedInUser) {
+  <app-address-book-page>
     <app-user-widget [user]="signedInUser" />
-  }
-</header>
-
-@if (currentUser()) {
-  <h1>hello I'm Address Buddy</h1>
+  </app-address-book-page>
+} @else {
+  <header class="app-header screen-only">
+    <span class="app-title">AddressBuddy</span>
+  </header>
 }

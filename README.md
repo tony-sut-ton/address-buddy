@@ -1,6 +1,6 @@
 # AddressBuddy
 
-AddressBuddy is an Angular single-page app served at https://dedalusweb.com/addresses/. Right now it is a single page that greets the signed-in visitor; it exists to prove the build-and-host pipeline.
+AddressBuddy is a shared address book for Tony and Emma, served at https://dedalusweb.com/addresses/. It is an Angular single-page app that lists, filters, sorts, prints, and edits addresses, and it keeps them on a small API behind the same sign-in as the rest of dedalusweb.com.
 
 ## Run, test, build
 
@@ -21,6 +21,25 @@ Access to the app is enforced at the edge: CloudFront refuses to serve it unless
 - `/auth/logout` clears the session and redirects to https://dedalusweb.com/. The Log out button navigates the whole page to it.
 
 `ng serve` has no sign-in service, so in dev mode the app uses a fake "Local Developer" user (`local.developer@example.com`). Production builds use the real `/auth/me` call.
+
+## The address book screens
+
+The screens load the whole book once and then filter, sort, and autocomplete tags in the browser, because a household's book is only a few hundred rows. Everything lives in `src/app/address-book/`: plain TypeScript files hold the rules (`address-filtering.ts`, `address-formatting.ts`, `address-draft.ts`, `tag-suggestions.ts`), and one folder per component holds the screens.
+
+**Local development needs no cloud.** In dev mode the app swaps in `LocalStorageAddressRepository`, the same way it swaps in the fake user. It seeds fourteen made-up people the first time and saves every change to this browser's localStorage, so reloads keep your edits. To start over with the sample people, delete the `addressbuddy.addresses` key in the browser's dev tools.
+
+**Production builds talk to the API** through `HttpAddressRepository`. The paths are absolute, because the app's base href is `/addresses/` and the API is not under it:
+
+| Request | Answer |
+| --- | --- |
+| `GET /addresses/api/addresses` | `{ "addresses": [...] }` |
+| `POST /addresses/api/addresses` | 201 with `{ "address" }` |
+| `PUT /addresses/api/addresses/{id}` | `{ "address" }` |
+| `DELETE /addresses/api/addresses/{id}` | 204 |
+
+Every `POST` and `PUT` sends an `x-amz-content-sha256` header holding the SHA-256 of the exact request body, because CloudFront only signs a request with a body for the Lambda origin when the browser supplies that digest. A 401 sends the browser to https://dedalusweb.com/, a 400 with `invalid-address` details shows each message beside its field, and anything else shows a "Couldn't reach the server" banner with Try again.
+
+**Printing** uses the browser's own print dialog. The page always contains a hidden two-column print sheet of whatever is on screen, and the print stylesheet hides everything else. Its heading and print date sit in the table head, which browsers repeat on every page. Check it with a real print preview at least two pages long, because the unit tests cannot see page breaks.
 
 ## How it is deployed
 

@@ -1,0 +1,105 @@
+/*
+ * Paper is black and white and never scrolls: fixed column widths make long text wrap,
+ * nothing in here sets overflow, and rows never split across pages.
+ */
+:host {
+  display: none;
+}
+
+@media print {
+  :host {
+    display: block;
+    color: #000000;
+    background: #ffffff;
+    font-family: var(--font-body);
+    font-size: 11pt;
+  }
+
+  .print-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .last-name-column {
+    width: 28%;
+  }
+
+  .address-column {
+    width: 72%;
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .print-heading {
+    padding: 0 0 6pt;
+    border-bottom: 2px solid #000000;
+    font-weight: normal;
+  }
+
+  .print-heading-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4pt 12pt;
+  }
+
+  .print-title {
+    font-size: 14pt;
+    font-weight: 700;
+  }
+
+  .printed-date {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .print-subtitle {
+    margin-top: 2pt;
+    color: #333333;
+  }
+
+  .column-headings th {
+    padding: 6pt 6pt 4pt;
+    border-bottom: 1px solid #000000;
+    font-size: 9pt;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  tbody td {
+    padding: 6pt;
+    border-bottom: 1px solid #b8b8b8;
+    line-height: 1.35;
+  }
+
+  .printed-last-name {
+    font-weight: 600;
+  }
+
+  .printed-flag {
+    font-weight: 700;
+  }
+
+  .printed-name-line {
+    font-weight: 600;
+  }
+
+  .flag-legend {
+    padding-top: 8pt;
+    font-size: 9pt;
+    color: #333333;
+  }
+}

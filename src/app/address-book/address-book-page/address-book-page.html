@@ -1,0 +1,132 @@
+<div class="screen-only">
+  <header class="top-bar">
+    <span class="brand">AddressBuddy</span>
+    <div class="top-bar-actions">
+      <button type="button" class="btn primary add-new-button" (click)="openAddForm()">
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M8 2v12M2 8h12" />
+        </svg>
+        Add New
+      </button>
+      <button type="button" class="btn print-button" (click)="openPrintDialog()">
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z" />
+        </svg>
+        Print
+      </button>
+    </div>
+    <ng-content />
+  </header>
+
+  <main class="address-book">
+    @switch (loadState()) {
+      @case ('loading') {
+        <p class="status-message" role="status">Loading addresses…</p>
+      }
+      @case ('failed') {
+        <p class="error-banner" role="alert">
+          <span>Couldn't reach the server. Your addresses could not be loaded.</span>
+          <button type="button" class="link-button" (click)="loadAddressBook()">Try again</button>
+        </p>
+      }
+      @case ('loaded') {
+        <app-filter-bar
+          [(filters)]="filters"
+          [knownTags]="knownTags()"
+          [visibleEntryCount]="visibleEntries().length"
+          [totalEntryCount]="entries().length"
+        />
+
+        @if (entries().length === 0) {
+          <div class="empty-state">
+            <h2>Your address book is empty.</h2>
+            <p>Add the first address to get started.</p>
+            <button type="button" class="btn primary" (click)="openAddForm()">+ Add New</button>
+          </div>
+        } @else if (visibleEntries().length === 0) {
+          <div class="empty-state">
+            <h2>No addresses match these filters.</h2>
+            <p>Try removing a filter or changing your search.</p>
+            <button type="button" class="btn" (click)="clearAllFilters()">Clear all</button>
+          </div>
+        } @else {
+          <app-address-list
+            [entries]="visibleEntries()"
+            [(sortOrder)]="sortOrder"
+            (entryOpened)="openEditForm($event)"
+          />
+        }
+      }
+    }
+  </main>
+
+  <footer class="bottom-bar">
+    <button type="button" class="btn primary" (click)="openAddForm()">
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M8 2v12M2 8h12" />
+      </svg>
+      Add New
+    </button>
+    <button type="button" class="btn" (click)="openPrintDialog()">
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z" />
+      </svg>
+      Print
+    </button>
+  </footer>
+
+  @if (formPanelState() !== null) {
+    <div class="form-scrim" (click)="closeFormPanelAndRestoreFocus()"></div>
+    <app-address-form-panel
+      [entryBeingEdited]="entryBeingEdited()"
+      [knownTags]="knownTags()"
+      [serverFieldErrors]="serverFieldErrors()"
+      [serverMessagesForUnknownFields]="serverMessagesForUnknownFields()"
+      [isServerUnreachable]="failedWriteOperation() !== null"
+      [isSaving]="isSaving()"
+      (saveRequested)="saveAddress($event)"
+      (deleteRequested)="deleteEntryBeingEdited()"
+      (retryRequested)="retryFailedWriteOperation()"
+      (closeRequested)="closeFormPanelAndRestoreFocus()"
+    />
+  }
+
+  @if (toastMessage(); as message) {
+    <div class="toast" role="status">{{ message }}</div>
+  }
+</div>
+
+<app-address-print-sheet
+  [entries]="visibleEntries()"
+  [filterDescription]="filterDescription()"
+  [sortDescription]="sortDescription()"
+  [printedOn]="printedOn()"
+/>

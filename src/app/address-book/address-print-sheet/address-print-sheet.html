@@ -1,0 +1,49 @@
+<table class="print-table">
+  <colgroup>
+    <col class="last-name-column" />
+    <col class="address-column" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th colspan="2" class="print-heading">
+        <div class="print-heading-line">
+          <span class="print-title">AddressBuddy: {{ filterDescription() }}</span>
+          <span class="printed-date">Printed {{ printedDateText() }}</span>
+        </div>
+        <div class="print-subtitle">{{ entryCountText() }}, {{ sortDescription() }}</div>
+      </th>
+    </tr>
+    <tr class="column-headings">
+      <th scope="col">Last name</th>
+      <th scope="col">Address</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of printedRows(); track row.entry.id) {
+      <tr class="printed-entry">
+        <td class="printed-last-name">
+          @if (row.entry.needsVerification) {
+            <span class="printed-flag">&#9888;</span>
+          }
+          {{ row.entry.lastName }}
+        </td>
+        <td class="printed-address">
+          <div class="printed-name-line">{{ row.addressBlock.nameLine }}</div>
+          <div>{{ row.addressBlock.streetLine }}</div>
+          <div>{{ row.addressBlock.cityLine }}</div>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="2">No addresses to print with these filters.</td>
+      </tr>
+    }
+  </tbody>
+  @if (hasFlaggedEntry()) {
+    <tfoot>
+      <tr>
+        <td colspan="2" class="flag-legend">&#9888; = needs verification</td>
+      </tr>
+    </tfoot>
+  }
+</table>

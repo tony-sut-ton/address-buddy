@@ -1,0 +1,51 @@
+<div class="chip-field">
+  @for (tag of tags(); track tag) {
+    <span class="chosen-tag">
+      {{ tag }}
+      <button
+        type="button"
+        class="remove-tag-button"
+        [attr.aria-label]="'Remove tag ' + tag"
+        (click)="removeTag(tag)"
+      >
+        &#10005;
+      </button>
+    </span>
+  }
+  <input
+    class="tag-text-input"
+    role="combobox"
+    autocomplete="off"
+    placeholder="Type a tag, then press Enter"
+    aria-autocomplete="list"
+    [id]="inputId()"
+    [value]="typedText()"
+    [attr.aria-expanded]="isSuggestionListShown()"
+    [attr.aria-controls]="suggestionListId"
+    [attr.aria-activedescendant]="highlightedSuggestionId()"
+    (input)="updateTypedTextAndOpenSuggestions($event)"
+    (keydown)="handleKeyDown($event)"
+    (blur)="addTypedTagWhenLeavingInput()"
+  />
+</div>
+
+<ul
+  class="suggestion-list"
+  role="listbox"
+  aria-label="Matching tags"
+  [id]="suggestionListId"
+  [hidden]="!isSuggestionListShown()"
+>
+  @for (suggestion of suggestions(); track suggestion; let suggestionIndex = $index) {
+    <li
+      role="option"
+      class="suggestion"
+      [id]="suggestionOptionId(suggestionIndex)"
+      [attr.aria-selected]="suggestionIndex === highlightedSuggestionIndex()"
+      (mousedown)="$event.preventDefault()"
+      (click)="addSuggestedTag(suggestion)"
+    >
+      {{ suggestion }}
+    </li>
+  }
+</ul>

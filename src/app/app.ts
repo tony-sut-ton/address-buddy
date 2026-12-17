@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { AddressBookPage } from './address-book/address-book-page/address-book-page';
 import { CurrentUserService } from './current-user-service';
 import { UserWidget } from './user-widget/user-widget';
 
 @Component({
   selector: 'app-root',
-  imports: [UserWidget],
+  imports: [AddressBookPage, UserWidget],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })

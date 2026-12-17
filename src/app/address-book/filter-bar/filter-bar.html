@@ -1,0 +1,123 @@
+<div class="search-row">
+  <label class="visually-hidden" for="address-search">Search addresses</label>
+  <input
+    id="address-search"
+    type="search"
+    class="search"
+    placeholder="Search names, streets, tags"
+    autocomplete="off"
+    [value]="filters().searchText"
+    (input)="updateSearchText($event)"
+  />
+  <button
+    #filtersButton
+    type="button"
+    class="btn filters-button"
+    aria-controls="address-filter-sheet"
+    [attr.aria-expanded]="isSheetOpen()"
+    (click)="openSheet()"
+  >
+    Filters
+    @if (chosenFilterValueCount() > 0) {
+      <span class="badge">{{ chosenFilterValueCount() }}</span>
+    }
+  </button>
+</div>
+
+@if (isSheetOpen()) {
+  <div class="sheet-scrim" (click)="closeSheetAndRefocusFiltersButton()"></div>
+}
+
+<div id="address-filter-sheet" class="filter-sheet" [class.open]="isSheetOpen()">
+  <div class="sheet-head">
+    <h2>Filters</h2>
+    <button
+      #sheetCloseButton
+      type="button"
+      class="icon-button"
+      aria-label="Close filters"
+      (click)="closeSheetAndRefocusFiltersButton()"
+    >
+      &#10005;
+    </button>
+  </div>
+
+  <div class="filter-group" role="group" aria-labelledby="who-filter-label">
+    <span id="who-filter-label" class="group-label">Who</span>
+    <div class="chips">
+      @for (associatedWith of associatedWithValues; track associatedWith) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="filters().associatedWith.includes(associatedWith)"
+          (click)="toggleAssociatedWith(associatedWith)"
+        >
+          <app-category-marker [category]="associatedWith" />
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filter-group" role="group" aria-labelledby="type-filter-label">
+    <span id="type-filter-label" class="group-label">Type</span>
+    <div class="chips">
+      @for (addressType of addressTypeValues; track addressType) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="filters().types.includes(addressType)"
+          (click)="toggleType(addressType)"
+        >
+          <app-category-marker [category]="addressType" />
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filter-group" role="group" aria-labelledby="tag-filter-label">
+    <span id="tag-filter-label" class="group-label">Tags</span>
+    <div class="chips">
+      @for (tag of knownTags(); track tag) {
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="filters().tags.includes(tag)"
+          (click)="toggleTag(tag)"
+        >
+          {{ tag }}
+        </button>
+      } @empty {
+        <span class="no-tags">No tags yet</span>
+      }
+    </div>
+  </div>
+
+  <div class="filter-group" role="group" aria-labelledby="check-filter-label">
+    <span id="check-filter-label" class="group-label">Check</span>
+    <div class="chips">
+      <button
+        type="button"
+        class="chip verification-chip"
+        [attr.aria-pressed]="filters().needsVerificationOnly"
+        (click)="toggleNeedsVerificationOnly()"
+      >
+        <app-verification-flag aria-hidden="true" />
+        Needs verification
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <button type="button" class="btn" (click)="clearAllFilters()">Clear all</button>
+    <button type="button" class="btn primary" (click)="closeSheetAndRefocusFiltersButton()">
+      Show {{ visibleEntryCount() }}
+    </button>
+  </div>
+</div>
+
+<div class="summary">
+  <span class="result-count" aria-live="polite">{{ resultCountText() }}</span>
+  @if (isAnyFilterActive()) {
+    <button type="button" class="link-button" (click)="clearAllFilters()">Clear all</button>
+  }
+</div>

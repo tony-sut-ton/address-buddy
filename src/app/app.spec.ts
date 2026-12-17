@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { AddressRepository } from './address-book/address-repository';
+import { FakeAddressRepository } from './address-book/fake-address-repository';
+import { createTestAddressEntry } from './address-book/test-address-entries';
 import { CurrentUser } from './current-user';
 import { CurrentUserService } from './current-user-service';
 
@@ -16,14 +19,19 @@ class StubCurrentUserService extends CurrentUserService {
 }
 
 describe('App', () => {
-  const greetingText = "hello I'm Address Buddy";
   let stubCurrentUserService: StubCurrentUserService;
+  let fakeAddressRepository: FakeAddressRepository;
 
   beforeEach(async () => {
     stubCurrentUserService = new StubCurrentUserService();
+    fakeAddressRepository = new FakeAddressRepository();
+    fakeAddressRepository.storedEntries = [createTestAddressEntry({ lastName: 'Adler' })];
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [{ provide: CurrentUserService, useValue: stubCurrentUserService }],
+      providers: [
+        { provide: CurrentUserService, useValue: stubCurrentUserService },
+        { provide: AddressRepository, useValue: fakeAddressRepository },
+      ],
     }).compileComponents();
   });
 
@@ -33,16 +41,17 @@ describe('App', () => {
     expect(stubCurrentUserService.loadCurrentUserCallCount).toBe(1);
   });
 
-  it('does not greet the visitor before the current user has loaded', async () => {
+  it('shows only the title before the current user has loaded', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
     const renderedPage = fixture.nativeElement as HTMLElement;
-    expect(renderedPage.querySelector('h1')).toBeNull();
+    expect(renderedPage.querySelector('.app-title')?.textContent).toBe('AddressBuddy');
+    expect(renderedPage.querySelector('app-address-book-page')).toBeNull();
     expect(renderedPage.querySelector('app-user-widget')).toBeNull();
   });
 
-  it('greets the visitor and shows the user widget after the current user has loaded', async () => {
+  it('shows the address book with the user widget in its top bar after the user has loaded', async () => {
     const fixture = TestBed.createComponent(App);
     stubCurrentUserService.finishLoadingUser({
       email: 'ada@example.com',
@@ -52,7 +61,8 @@ describe('App', () => {
     await fixture.whenStable();
 
     const renderedPage = fixture.nativeElement as HTMLElement;
-    expect(renderedPage.querySelector('h1')?.textContent).toBe(greetingText);
-    expect(renderedPage.querySelector('app-user-widget')?.textContent).toContain('Ada Lovelace');
+    const topBar = renderedPage.querySelector('app-address-book-page .top-bar');
+    expect(topBar?.querySelector('app-user-widget')?.textContent).toContain('Ada Lovelace');
+    expect(renderedPage.querySelector('app-address-list')?.textContent).toContain('Adler');
   });
 });

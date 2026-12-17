@@ -21,12 +21,22 @@ jobs:
 
       - run: npm ci
       - run: npx ng test --watch=false
+      - run: npm run test:api
       - run: npx ng build
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
+
+      - name: Deploy the address book API
+        run: |
+          cd api && zip -r ../address-book-api.zip . -x "*.test.js"
+          cd ..
+          aws lambda update-function-code \
+            --function-name "${{ vars.ADDRESS_API_FUNCTION_NAME }}" \
+            --zip-file fileb://address-book-api.zip
+          aws lambda wait function-updated --function-name "${{ vars.ADDRESS_API_FUNCTION_NAME }}"
 
       # Hashed bundles never change, so browsers may cache them forever. The
       # entry points (index.html, favicon.ico) are uploaded afterwards with

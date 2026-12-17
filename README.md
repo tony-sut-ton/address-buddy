@@ -17,7 +17,7 @@ This project's `.npmrc` points at the public npm registry, so installs do not ne
 
 Access to the app is enforced at the edge: CloudFront refuses to serve it unless the visitor has a valid session cookie, which the shared sign-in service sets. The app itself only shows who is signed in and offers log out, using two endpoints on the same origin:
 
-- `GET /auth/me` returns `{ "email", "name", "pictureUrl" }` with status 200 when signed in. Any other result means the sign-in cannot be confirmed, and the app sends the browser to https://dedalusweb.com/.
+- `GET /auth/me` returns `{ "email", "name", "pictureUrl", "apps" }` with status 200 when signed in. `apps` lists the apps the person may open; the address API treats anyone whose `apps` lacks `"addresses"` (or has no `apps` list) as not signed in. Any other result means the sign-in cannot be confirmed, and the app sends the browser to https://dedalusweb.com/.
 - `/auth/logout` clears the session and redirects to https://dedalusweb.com/. The Log out button navigates the whole page to it.
 
 `ng serve` has no sign-in service, so in dev mode the app uses a fake "Local Developer" user (`local.developer@example.com`). Production builds use the real `/auth/me` call.

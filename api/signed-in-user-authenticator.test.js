@@ -12,9 +12,32 @@ function createAuthenticatorAnswering(invokeFunction) {
 test("a 200 response means signed in as the returned email", async () => {
   const authenticator = createAuthenticatorAnswering(async () => ({
     statusCode: 200,
-    body: JSON.stringify({ email: "tony@example.com", name: "Tony", pictureUrl: "" }),
+    body: JSON.stringify({
+      email: "tony@example.com",
+      name: "Tony",
+      pictureUrl: "",
+      apps: ["addresses", "the-stable"],
+    }),
   }));
   assert.deepEqual(await authenticator.authenticateRequest({ cookies: ["a=b"] }), { email: "tony@example.com" });
+});
+
+test("a person whose apps do not include addresses is treated as not signed in", async () => {
+  const authenticator = createAuthenticatorAnswering(async () => ({
+    statusCode: 200,
+    body: JSON.stringify({ email: "stable-only@example.com", apps: ["the-stable"] }),
+  }));
+  assert.equal(await authenticator.authenticateRequest({}), null);
+});
+
+test("a response with no apps list is treated as not signed in", async () => {
+  for (const appsValue of [undefined, null, "addresses", { addresses: true }]) {
+    const authenticator = createAuthenticatorAnswering(async () => ({
+      statusCode: 200,
+      body: JSON.stringify({ email: "tony@example.com", apps: appsValue }),
+    }));
+    assert.equal(await authenticator.authenticateRequest({}), null);
+  }
 });
 
 test("a 401 response means not signed in", async () => {
@@ -69,8 +92,8 @@ test("a malformed response means the sign-in service is unavailable", async () =
     undefined,
     {},
     { statusCode: 200, body: "not json" },
-    { statusCode: 200, body: JSON.stringify({ name: "No Email" }) },
-    { statusCode: 200, body: JSON.stringify({ email: "" }) },
+    { statusCode: 200, body: JSON.stringify({ name: "No Email", apps: ["addresses"] }) },
+    { statusCode: 200, body: JSON.stringify({ email: "", apps: ["addresses"] }) },
     { statusCode: 200 },
   ];
   for (const malformedResponse of malformedResponses) {

@@ -6,6 +6,8 @@
 // returns the parsed Function URL response object. It is passed in so tests can
 // supply a fake sign-in service (see lambda-entrypoint.js for the real one).
 
+const ADDRESS_BOOK_APP_NAME = "addresses";
+
 class SignInServiceUnavailableError extends Error {
   constructor(message, options) {
     super(message, options);
@@ -46,6 +48,11 @@ function createSignedInUserAuthenticator({ signInServiceFunctionName, invokeFunc
     }
     if (typeof signedInUser?.email !== "string" || signedInUser.email === "") {
       throw new SignInServiceUnavailableError("The sign-in service response had no email address");
+    }
+    const mayOpenAddressBook =
+      Array.isArray(signedInUser.apps) && signedInUser.apps.includes(ADDRESS_BOOK_APP_NAME);
+    if (!mayOpenAddressBook) {
+      return null;
     }
     return { email: signedInUser.email };
   }
